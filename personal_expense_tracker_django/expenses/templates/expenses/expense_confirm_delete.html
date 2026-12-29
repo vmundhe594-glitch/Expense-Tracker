@@ -1,0 +1,29 @@
+  
+{% extends "expenses/base.html" %}
+
+{% block title %}Delete Expense{% endblock %}
+
+{% block content %}
+
+<section class="panel confirm">
+    <h1>Delete expense?</h1>
+
+    <p>
+        Are you sure you want to delete
+        <strong>{{ expense.category }}</strong>
+        — ₹{{ expense.amount }}?
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <button class="button danger-button" type="submit">
+            Yes, delete
+        </button>
+
+        <a class="cancel" href="{% url 'expense_list' %}">
+            Cancel
+        </a>
+    </form>
+</section>
+
+{% endblock %}

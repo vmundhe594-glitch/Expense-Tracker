@@ -1,0 +1,222 @@
+
+{% extends "expenses/base.html" %}
+
+{% block title %}Expense Reports{% endblock %}
+
+{% block content %}
+
+<section class="heading">
+    <div>
+        <p class="eyebrow">UNDERSTAND YOUR SPENDING</p>
+        <h1>Expense Reports</h1>
+        <p class="muted">Category-wise and month-wise summaries.</p>
+    </div>
+</section>
+
+<!-- Overall Spending -->
+<section class="stat report-total">
+    <span>Overall spending</span>
+    <strong>₹{{ grand_total|floatformat:2 }}</strong>
+</section>
+
+<!-- Charts -->
+<div class="report-grid">
+
+    <section class="panel">
+        <h2>Category-wise spending</h2>
+
+        {% if category_rows %}
+            <div class="chart-container">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        {% else %}
+            <p class="empty">No expense data yet.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>Monthly spending</h2>
+
+        {% if monthly_rows %}
+            <div class="chart-container">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        {% else %}
+            <p class="empty">No expense data yet.</p>
+        {% endif %}
+    </section>
+
+</div>
+
+<!-- Category Table -->
+<section class="panel" style="margin-top: 22px;">
+    <h2>Category-wise report</h2>
+
+    {% if category_rows %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in category_rows %}
+                    <tr>
+                        <td>{{ row.category }}</td>
+                        <td class="amount">
+                            ₹{{ row.total|floatformat:2 }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No expense data yet.</p>
+    {% endif %}
+</section>
+
+<!-- Monthly Table -->
+<section class="panel" style="margin-top: 22px;">
+    <h2>Monthly report</h2>
+
+    {% if monthly_rows %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in monthly_rows %}
+                    <tr>
+                        <td>{{ row.month }}</td>
+                        <td class="amount">
+                            ₹{{ row.total|floatformat:2 }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No expense data yet.</p>
+    {% endif %}
+</section>
+
+<!-- Highest Expense -->
+{% if highest_expense %}
+<section class="panel highest">
+    <h2>Highest expense</h2>
+
+    <strong>
+        ₹{{ highest_expense.amount|floatformat:2 }}
+    </strong>
+
+    <p>
+        {{ highest_expense.category }}
+        · {{ highest_expense.description }}
+        · {{ highest_expense.date|date:"d M Y" }}
+    </p>
+</section>
+{% endif %}
+
+<!-- Safely pass Django data to JavaScript -->
+{{ category_chart|json_script:"category-data" }}
+{{ monthly_chart|json_script:"monthly-data" }}
+
+<!-- Chart.js library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Get chart data from Django
+    const categoryData = JSON.parse(
+        document.getElementById("category-data").textContent
+    );
+
+    const monthlyData = JSON.parse(
+        document.getElementById("monthly-data").textContent
+    );
+
+    // Category-wise doughnut chart
+    const categoryCanvas = document.getElementById("categoryChart");
+
+    if (categoryCanvas) {
+        new Chart(categoryCanvas, {
+            type: "doughnut",
+
+            data: {
+                labels: categoryData.labels,
+
+                datasets: [{
+                    data: categoryData.values,
+                    backgroundColor: [
+                        "#2563eb",
+                        "#8b5cf6",
+                        "#10b981",
+                        "#f59e0b",
+                        "#ef4444",
+                        "#06b6d4"
+                    ],
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        });
+    }
+
+    // Monthly bar chart
+    const monthlyCanvas = document.getElementById("monthlyChart");
+
+    if (monthlyCanvas) {
+        new Chart(monthlyCanvas, {
+            type: "bar",
+
+            data: {
+                labels: monthlyData.labels,
+
+                datasets: [{
+                    label: "Monthly Expenses (₹)",
+                    data: monthlyData.values,
+                    backgroundColor: "#2563eb",
+                    borderRadius: 7
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+</script>
+
+{% endblock %}

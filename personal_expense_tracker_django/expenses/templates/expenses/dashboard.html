@@ -1,0 +1,94 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Expense Tracker{% endblock %}
+
+{% block content %}
+
+<section class="heading">
+    <div>
+        <p class="eyebrow">YOUR FINANCIAL OVERVIEW</p>
+        <h1>Dashboard</h1>
+        <p class="muted">Welcome! Here's your spending summary.</p>
+    </div>
+
+    <a href="{% url 'add_expense' %}" class="button">
+        + Add Expense
+    </a>
+</section>
+
+<!-- Summary Cards -->
+<div class="dashboard-cards">
+
+    <div class="stat">
+        <span>Total Expenses</span>
+        <strong>₹{{ total|floatformat:2 }}</strong>
+        <p>All-time spending</p>
+    </div>
+
+    <div class="stat">
+        <span>This Month</span>
+        <strong>₹{{ monthly_total|floatformat:2 }}</strong>
+        <p>Current month spending</p>
+    </div>
+
+    <div class="stat">
+        <span>Total Transactions</span>
+        <strong>{{ expense_count }}</strong>
+        <p>Recorded expenses</p>
+    </div>
+
+    <div class="stat">
+        <span>Highest Expense</span>
+        {% if highest_expense %}
+            <strong>₹{{ highest_expense.amount|floatformat:2 }}</strong>
+            <p>{{ highest_expense.category }}</p>
+        {% else %}
+            <strong>₹0.00</strong>
+            <p>No expenses yet</p>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- Recent Expenses -->
+<section class="panel">
+    <div class="heading">
+        <div>
+            <h2>Recent Expenses</h2>
+            <p class="muted">Your latest five transactions</p>
+        </div>
+
+        <a href="{% url 'expense_list' %}">View All</a>
+    </div>
+
+    {% if recent_expenses %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for expense in recent_expenses %}
+                <tr>
+                    <td>{{ expense.date|date:"d M Y" }}</td>
+                    <td>{{ expense.category }}</td>
+                    <td>{{ expense.description }}</td>
+                    <td class="amount">
+                        ₹{{ expense.amount|floatformat:2 }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="empty">No expenses recorded yet.</p>
+    {% endif %}
+</section>
+
+{% endblock %}

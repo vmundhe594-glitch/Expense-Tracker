@@ -5,6 +5,8 @@ from django.utils import timezone
 from .forms import ExpenseForm
 from .models import Expense
 
+
+
 def expense_list(request):
     query = request.GET.get("category", "").strip()
     expenses = Expense.objects.all()
@@ -39,15 +41,49 @@ def delete_expense(request, pk):
         return redirect("expense_list")
     return render(request, "expenses/expense_confirm_delete.html", {"expense":expense})
 
+
 def reports(request):
     expenses = Expense.objects.all()
-    category_rows = expenses.values("category").annotate(total=Sum("amount")).order_by("-total")
+
+    # Category-wise expense calculation
+    category_rows = expenses.values("category").annotate(
+        total=Sum("amount")
+    ).order_by("-total")
+
+    # Monthly expense calculation
     monthly_totals = defaultdict(lambda: 0)
+
     for item in expenses:
         monthly_totals[item.date.strftime("%Y-%m")] += item.amount
-    monthly_rows = [{"month":m,"total":v} for m,v in sorted(monthly_totals.items(), reverse=True)]
+
+    monthly_rows = [
+        {"month": m, "total": v}
+        for m, v in sorted(monthly_totals.items(), reverse=True)
+    ]
+
+    # Prepare category chart data
+    category_chart = {
+        "labels": [row["category"] for row in category_rows],
+        "values": [float(row["total"] or 0) for row in category_rows]
+    }
+
+    # Prepare monthly chart data
+    monthly_chart = {
+        "labels": sorted(monthly_totals.keys()),
+        "values": [
+            float(monthly_totals[m])
+            for m in sorted(monthly_totals.keys())
+        ]
+    }
+
     return render(request, "expenses/reports.html", {
-        "category_rows":category_rows,"monthly_rows":monthly_rows,
-        "highest_expense":expenses.order_by("-amount").first(),
-        "grand_total":expenses.aggregate(value=Sum("amount"))["value"] or 0
+        "category_rows": category_rows,
+        "monthly_rows": monthly_rows,
+        "highest_expense": expenses.order_by("-amount").first(),
+        "grand_total": expenses.aggregate(
+            value=Sum("amount")
+        )["value"] or 0,
+
+        "category_chart": category_chart,
+        "monthly_chart": monthly_chart,
     })

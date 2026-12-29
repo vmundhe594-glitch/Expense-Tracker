@@ -1,0 +1,82 @@
+
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}Expense Tracker{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar" id="sidebar">
+        
+
+        <div class="sidebar-header">
+            <span class="logo">💰</span>
+            <span class="brand-name">Expense Tracker</span>
+        </div>
+
+        <button class="toggle-btn" onclick="toggleSidebar()">
+            ☰
+        </button>
+
+<nav class="sidebar-menu">
+
+    <a href="{% url 'expense_list' %}"
+       class="menu-item {% if request.resolver_match.url_name == 'expense_list' %}active{% endif %}"
+       title="Dashboard">
+        <span class="menu-icon">🏠</span>
+        <span class="menu-text">Dashboard</span>
+    </a>
+
+    <a href="{% url 'expense_list' %}"
+       class="menu-item"
+       title="All Expenses">
+        <span class="menu-icon">📋</span>
+        <span class="menu-text">All Expenses</span>
+    </a>
+
+    <a href="{% url 'add_expense' %}"
+       class="menu-item {% if request.resolver_match.url_name == 'add_expense' %}active{% endif %}"
+       title="Add Expense">
+        <span class="menu-icon">➕</span>
+        <span class="menu-text">Add Expense</span>
+    </a>
+
+    <a href="{% url 'reports' %}"
+       class="menu-item {% if request.resolver_match.url_name == 'reports' %}active{% endif %}"
+       title="Reports">
+        <span class="menu-icon">📊</span>
+        <span class="menu-text">Reports</span>
+    </a>
+
+</nav>
+
+        
+    </aside>
+
+    <main class="main-content">
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+</div>
+
+<script>
+function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("collapsed");
+}
+</script>
+
+</body>
+</html>
